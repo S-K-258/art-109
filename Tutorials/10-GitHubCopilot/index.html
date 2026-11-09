@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shape Wheel</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header><h1>Shape Wheel</h1></header>
+  <main>
+    <section class="workbench" aria-label="Stamp wheel">
+      <div class="wheel-frame">
+        <svg id="wheel" viewBox="-150 -150 300 300" role="img" aria-label="Wheel with eight colored shapes"></svg>
+        <span class="pointer" aria-hidden="true"></span>
+      </div>
+      <button id="spin">Spin the wheel</button>
+    </section>
+    <section class="paper-panel" aria-labelledby="paper-title">
+      <div class="toolbar"><h2 id="paper-title">Canvas</h2><span id="status" role="status"></span></div>
+      <div id="paper" tabindex="0" aria-label="Stamp canvas. Use the arrow keys to move and press Space or Enter to stamp."></div>
+      <footer><span>Click to stamp, or drag to make a trail.</span><button id="undo" disabled>Undo</button></footer>
+    </section>
+  </main>
+</body>
+</html>
