@@ -1,0 +1,80 @@
+/* Use consistent box sizing, fonts, and heading sizes, and center the page content. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 24px auto;
+  max-width: 1080px;
+  padding: 0 18px;
+  font-family: Arial, sans-serif;
+  color: #222;
+  background: white;
+}
+
+h1 { font-size: 28px; }
+h2 { margin: 0; font-size: 20px; }
+/* On wide screens, place the wheels and canvas side by side and give the canvas the wider column. */
+main {
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) minmax(0, 3fr);
+  gap: 32px;
+}
+/* Position the pointer relative to the wheel frame. Its borders form a downward-pointing triangle at the top of the wheel. */
+.workbench { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px; text-align: center; }
+.workbench > div { display: flex; flex-direction: column; align-items: center; }
+.wheel-frame { position: relative; width: 100%; max-width: 220px; margin: 16px auto; }
+.shape-frame { left: -5px; }
+.wheel-frame svg { display: block; width: 100%; }
+.pointer {
+  pointer-events: none;
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 20px solid #222;
+}
+/* Lay out the toolbar and footer items horizontally and let them wrap when space is tight. */
+button { padding: 5px 12px; font: inherit; }
+/* Under each wheel, group the potion's target selector with its remaining dose count. */
+.potion {
+  flex: 1 0 auto;
+  aspect-ratio: 1;
+  width: 100%;
+  margin: 16px auto 0;
+  padding: 12px;
+  max-width: 220px;
+  border: 1px solid #d8d3c9;
+  text-align: left;
+}
+.potion label { display: block; font-weight: bold; }
+.potion-stock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; margin-top: 8px; color: #514d45; font-size: 13px; }
+.refill-time { font-variant-numeric: tabular-nums; }
+.refill-progress { display: block; width: 100%; height: 8px; margin-top: 5px; accent-color: #444; }
+.potion select { margin: 8px 0; width: 100%; padding: 4px; border: 1px solid #aaa599; border-radius: 0; background: transparent; font: inherit; }
+.potion small { display: block; line-height: 1.4; }
+.toolbar, footer, #status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toolbar, footer { justify-content: space-between; flex-wrap: wrap; margin: 10px 0; }
+footer, #status { font-size: 14px; }
+/* Clip stamps at the canvas edge. The touch-action rule lets users draw by dragging a finger across the canvas. */
+#paper {
+  height: clamp(320px, 54vh, 560px);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #888;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+/* Center each stamp on its placement point and let pointer events reach the canvas underneath. The translucent stamp previews the next placement. */
+.stamp { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.preview { opacity: .4; }
+
+/* At widths of 680px or less, stack the wheels above the canvas in a single column. */
+@media (max-width: 680px) {
+  main { grid-template-columns: 1fr; gap: 16px; }
+}
