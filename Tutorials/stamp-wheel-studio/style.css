@@ -15,14 +15,21 @@ h2 { margin: 0; font-size: 20px; }
 /* On wide screens, place the wheels and canvas side by side and give the canvas the wider column. */
 main {
   display: grid;
-  grid-template-columns: minmax(240px, 2fr) minmax(0, 3fr);
+  grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
   gap: 32px;
 }
 /* Position the pointer relative to the wheel frame. Its borders form a downward-pointing triangle at the top of the wheel. */
-.workbench { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px; text-align: center; }
-.workbench > div { display: flex; flex-direction: column; align-items: center; }
-.wheel-frame { position: relative; width: 100%; max-width: 220px; margin: 16px auto; }
-.shape-frame { left: -5px; }
+.workbench { display: grid; align-content: start; gap: 18px; }
+.workbench > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 2fr) minmax(0, 3fr);
+  grid-template-areas: "title potion" "wheel potion" "spin potion";
+  align-items: center;
+  gap: 8px 12px;
+}
+.workbench h2 { grid-area: title; text-align: center; }
+.workbench button { grid-area: spin; justify-self: center; }
+.wheel-frame { grid-area: wheel; position: relative; width: min(100%, 144px); margin: 4px auto; }
 .wheel-frame svg { display: block; width: 100%; }
 .pointer {
   pointer-events: none;
@@ -38,10 +45,10 @@ main {
 button { padding: 5px 12px; font: inherit; }
 /* Under each wheel, group the potion's target selector with its remaining dose count. */
 .potion {
-  flex: 1 0 auto;
-  aspect-ratio: 1;
+  grid-area: potion;
+  min-width: 0;
   width: 100%;
-  margin: 16px auto 0;
+  margin: 0;
   padding: 12px;
   max-width: 220px;
   border: 1px solid #d8d3c9;
@@ -74,7 +81,39 @@ footer, #status { font-size: 14px; }
 .stamp { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
 .preview { opacity: .4; }
 
-/* At widths of 680px or less, stack the wheels above the canvas in a single column. */
-@media (max-width: 680px) {
-  main { grid-template-columns: 1fr; gap: 16px; }
+#eraser[aria-pressed="true"] { background: #333; color: white; }
+.eraser-preview { border: 1px dashed #222; border-radius: 50%; background: #ffffff77; opacity: 1; }
+.challenge { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, 30%); align-items: center; gap: 12px 16px; padding: 12px; background: #f7f5ef; }
+.challenge-brief { grid-area: 1 / 1; }
+.challenge > svg { grid-area: 1 / 2; width: 100%; max-height: 114px; justify-self: center; }
+.challenge p { margin: 4px 0 0; line-height: 1.4; }
+.challenge-bonuses { grid-column: 1 / -1; border-top: 1px solid #d8d3c9; padding-top: 8px; font-size: 14px; }
+.challenge-bonuses p { margin: 0; }
+#bonus-tasks, #level-colors { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0 0; }
+#bonus-tasks { font-variant-numeric: tabular-nums; }
+#level-colors { padding: 0; list-style: none; font-size: 14px; }
+#level-colors:empty { display: none; }
+#level-colors li { display: inline-flex; align-items: center; gap: 5px; }
+#level-colors li::before { content: ""; width: 10px; height: 10px; background: var(--chip-color); border: 1px solid #0003; }
+@media (max-width: 480px) {
+  .challenge { grid-template-columns: 1fr; }
+  .challenge > svg { grid-area: 2 / 1; max-width: 180px; max-height: 92px; }
+}
+.actions { display: flex; gap: 8px; }
+#score-result { display: block; font-variant-numeric: tabular-nums; }
+.challenge svg[hidden] { display: none; }
+#score-dialog { position: fixed; margin: 0; max-width: calc(100vw - 24px); padding: 18px; border: 1px solid #888; }
+#score-dialog::backdrop { background: #0003; }
+.dialog-actions, #level-actions:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; }
+#level-actions:not([hidden]) { margin-top: 10px; }
+.next-level { background: #ffdc55; color: #222; border: 1px solid #9e801d; }
+#tool-hint { flex: 1 1 175px; }
+
+@media (max-width: 820px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .workbench { justify-content: center; }
+  .workbench > div { width: min(100%, 420px); }
+}
+@media (max-width: 480px) {
+  #status { order: 1; flex-basis: 100%; }
 }

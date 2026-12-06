@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- UTF-8 supports Chinese text. The defer attribute lets scripts attach button and canvas handlers after the browser parses the page. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shape Wheel</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Load the potion and canvas scripts first so the wheel script can connect them. -->
+  <script src="scripts/potions.js" defer></script>
+  <script src="scripts/canvas.js" defer></script>
+  <script src="scripts/wheels.js" defer></script>
+</head>
+<body>
+  <header><h1>Shape Wheel</h1></header>
+  <main>
+    <!-- The wheels draw a shape and a color independently. Drawing a triangle and blue gives you a blue triangle stamp. -->
+    <section class="workbench" aria-label="Stamp wheels">
+      <div>
+        <h2>Shape</h2>
+        <div class="wheel-frame shape-frame">
+          <svg id="wheel" viewBox="-153 -153 306 306" role="img" aria-label="Wheel with eight shapes"></svg>
+          <span class="pointer" aria-hidden="true"></span>
+        </div>
+        <button id="spin">Spin shape</button>
+        <!-- After you choose a target, the next spin of the shape wheel uses one dose. -->
+        <div class="potion" id="shape-potion">
+          <label for="lucky-target"><span aria-hidden="true">🍀</span> Lucky Potion</label>
+          <div class="potion-stock"><strong class="dose-count">1 dose</strong><span>Next in <span class="refill-time" role="timer">1:00</span></span></div>
+          <progress class="refill-progress" value="0" max="60" aria-label="Lucky Potion refill progress"></progress>
+          <select id="lucky-target" aria-describedby="lucky-note"><option value="">Save for later</option></select>
+          <small id="lucky-note" role="status"></small>
+        </div>
+      </div>
+      <div>
+        <h2>Color</h2>
+        <div class="wheel-frame">
+          <svg id="color-wheel" viewBox="-153 -153 306 306" role="img" aria-label="Wheel with eight stamp colors"></svg>
+          <span class="pointer" aria-hidden="true"></span>
+        </div>
+        <button id="spin-color">Spin color</button>
+        <!-- The pigment potion increases the chosen color's chance for the next color spin only. -->
+        <div class="potion" id="color-potion">
+          <label for="pigment-target"><span aria-hidden="true">🎨</span> Pigment Potion</label>
+          <div class="potion-stock"><strong class="dose-count">1 dose</strong><span>Next in <span class="refill-time" role="timer">1:00</span></span></div>
+          <progress class="refill-progress" value="0" max="60" aria-label="Pigment Potion refill progress"></progress>
+          <select id="pigment-target" aria-describedby="pigment-note"><option value="">Save for later</option></select>
+          <small id="pigment-note" role="status"></small>
+        </div>
+      </div>
+    </section>
+    <!-- The status element shows the current stamp, such as Red circle. Each stamp adds a shape to the paper element. -->
+    <section class="paper-panel" aria-labelledby="paper-title">
+      <div class="toolbar"><h2 id="paper-title">Canvas</h2><span id="status" role="status"></span></div>
+      <div id="paper" role="region" aria-label="Stamp canvas"></div>
+      <!-- The footer shows how to stamp. The first stamp enables the Undo button. -->
+      <footer><span>Click to stamp, or drag to make a trail.</span><button id="undo" disabled>Undo</button></footer>
+    </section>
+  </main>
+</body>
+</html>

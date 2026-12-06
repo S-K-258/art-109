@@ -10,15 +10,73 @@
   <script src="scripts/potions.js" defer></script>
   <script src="scripts/canvas.js" defer></script>
   <script src="scripts/wheels.js" defer></script>
+  <script src="scripts/scoring/outline.js" defer></script>
+  <script src="scripts/scoring/fill.js" defer></script>
+  <script src="scripts/scoring/gingerbread.js" defer></script>
+  <script src="scripts/scoring.js" defer></script>
+  <script src="scripts/bonuses.js" defer></script>
+  <script src="scripts/levels.js" defer></script>
 </head>
 <body>
   <header><h1>Shape Wheel</h1></header>
   <main>
+    <!-- The status element shows the current stamp, such as Red circle. Each stamp adds a shape to the paper element. -->
+    <section class="paper-panel" aria-labelledby="paper-title">
+      <div class="challenge">
+        <svg id="fish-reference" viewBox="0 0 180 100" role="img" aria-label="Fish outline facing left, with a dot for an eye and a triangular tail">
+          <g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+            <path d="M10 50 Q60 -12 125 50 Q60 112 10 50 Z"/>
+            <path d="M125 50 L168 22 L168 78 Z"/>
+          </g>
+          <circle cx="40" cy="45" r="3"/>
+        </svg>
+        <svg id="flower-reference" hidden viewBox="0 0 100 100" role="img" aria-label="Filled five-petal flower">
+          <g fill="currentColor" stroke="#333" stroke-width="1" stroke-linejoin="round">
+            <path d="M38 35 C23 2 72 2 62 35 C90 10 107 57 72 57 C105 75 63 106 53 72 C42 108 2 82 30 59 C-7 64 2 18 38 35 Z"/>
+            <path d="M62 51 A11 11 0 1 1 40 51 A11 11 0 1 1 62 51 Z"/>
+          </g>
+        </svg>
+        <svg id="gingerbread-reference" hidden viewBox="-5 0 172 76" role="img" aria-label="Three gingerbread people holding hands in a row">
+          <g stroke="currentColor" stroke-width="1" stroke-linejoin="round">
+            <path d="M0 33 l 13 -6 q 3 -2 8 -1 a 10 10 0 1 1 12 0 q 5 -1 8 1 l 13 6 v 7 l -17 -4 2 12 7 14 q 1 6 -6 7 q -3 0 -5 -3 l -8 -11 -8 11 q -3 5 -8 2 q -5 -2 -3 -7 l 7 -13 2 -12 -17 4 q -7 -3 0 -7 Z"/>
+            <path d="M54 33 l 13 -6 q 3 -2 8 -1 a 10 10 0 1 1 12 0 q 5 -1 8 1 l 13 6 v 7 l -17 -4 2 12 7 14 q 1 6 -6 7 q -3 0 -5 -3 l -8 -11 -8 11 q -3 5 -8 2 q -5 -2 -3 -7 l 7 -13 2 -12 -17 4 Z"/>
+            <path d="M108 33 l 13 -6 q 3 -2 8 -1 a 10 10 0 1 1 12 0 q 5 -1 8 1 l 13 6 q 7 3 0 7 l -17 -4 2 12 7 14 q 1 6 -6 7 q -3 0 -5 -3 l -8 -11 -8 11 q -3 5 -8 2 q -5 -2 -3 -7 l 7 -13 2 -12 -17 4 Z"/>
+          </g>
+        </svg>
+        <div class="challenge-brief">
+          <h2 id="level-title" tabindex="-1">Level 1 · Draw the fish</h2>
+          <p id="level-prompt">Copy the outline and eye with any stamp or color.</p>
+          <ul id="level-colors" aria-label="Target colors"></ul>
+        </div>
+        <div class="challenge-bonuses">
+          <p><strong>Optional bonuses</strong> · Reach each target to earn +10 per shape.</p>
+          <div id="bonus-tasks"></div>
+        </div>
+      </div>
+      <div class="toolbar"><h2 id="paper-title">Canvas</h2><span id="status" role="status"></span><div class="actions"><button id="undo" disabled>Undo</button><button id="eraser" type="button" aria-pressed="false">Eraser</button></div></div>
+      <div id="paper" role="region" aria-label="Stamp canvas"></div>
+      <!-- The footer shows how to stamp. The first stamp enables the Undo button. -->
+      <footer><span id="tool-hint">Click to stamp, or drag to make a trail.</span><button id="score" disabled>Score drawing</button></footer>
+      <output id="score-result" aria-live="polite"></output>
+      <div id="level-actions" hidden>
+        <button data-download>Download PNG</button>
+        <button class="next-level">Next level</button>
+      </div>
+      <dialog id="score-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-score">
+        <h2 id="dialog-title">Drawing score</h2>
+        <p id="dialog-score"></p>
+        <div class="dialog-actions">
+          <button data-download>Download PNG</button>
+          <button id="continue-drawing">Continue drawing</button>
+          <button class="next-level">Next level</button>
+        </div>
+      </dialog>
+    </section>
     <!-- The wheels draw a shape and a color independently. Drawing a triangle and blue gives you a blue triangle stamp. -->
     <section class="workbench" aria-label="Stamp wheels">
       <div>
         <h2>Shape</h2>
-        <div class="wheel-frame shape-frame">
+        <div class="wheel-frame">
           <svg id="wheel" viewBox="-153 -153 306 306" role="img" aria-label="Wheel with eight shapes"></svg>
           <span class="pointer" aria-hidden="true"></span>
         </div>
@@ -48,13 +106,21 @@
           <small id="pigment-note" role="status"></small>
         </div>
       </div>
-    </section>
-    <!-- The status element shows the current stamp, such as Red circle. Each stamp adds a shape to the paper element. -->
-    <section class="paper-panel" aria-labelledby="paper-title">
-      <div class="toolbar"><h2 id="paper-title">Canvas</h2><span id="status" role="status"></span></div>
-      <div id="paper" role="region" aria-label="Stamp canvas"></div>
-      <!-- The footer shows how to stamp. The first stamp enables the Undo button. -->
-      <footer><span>Click to stamp, or drag to make a trail.</span><button id="undo" disabled>Undo</button></footer>
+      <div>
+        <h2>Brush size</h2>
+        <div class="wheel-frame">
+          <svg id="size-wheel" viewBox="-153 -153 306 306" role="img" aria-label="Brush size wheel, plus or minus 4, 8, or 12 pixels"></svg>
+          <span class="pointer" aria-hidden="true"></span>
+        </div>
+        <button id="spin-size">Spin size</button>
+        <div class="potion" id="size-potion">
+          <label for="size-target"><span aria-hidden="true">🧪</span> Size Potion</label>
+          <div class="potion-stock"><strong class="dose-count">1 dose</strong><span>Next in <span class="refill-time" role="timer">1:00</span></span></div>
+          <progress class="refill-progress" value="0" max="60" aria-label="Size Potion refill progress"></progress>
+          <select id="size-target" aria-describedby="size-note"><option value="">Save for later</option></select>
+          <small id="size-note" role="status"></small>
+        </div>
+      </div>
     </section>
   </main>
 </body>

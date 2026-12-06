@@ -19,6 +19,11 @@ const wheel = document.querySelector("#wheel");
 const spin = document.querySelector("#spin");
 const colorWheel = document.querySelector("#color-wheel");
 const spinColor = document.querySelector("#spin-color");
+const spinSize = document.querySelector("#spin-size");
+const sizeChanges = [4, -4, 8, -8, 12, -12];
+const sizeLabels = sizeChanges.map(change => (change > 0 ? "+" : "") + change + " px");
+let sizeSector = 0;
+let brushSize = 42;
 const statusLabel = document.querySelector("#status");
 // Track shape and color by separate indices. If selected is 1 and selectedColor is 5, the stamp is a blue triangle.
 let selected = 0;
@@ -33,13 +38,14 @@ function svg(tag, attributes) {
 function mark(index, fill) {
   return svg("path", { fill, d: shapes[index][1] });
 }
-function icon(index, size) {
+function icon(index, size, color = selectedColor) {
   const node = svg("svg", { viewBox: "-21 -21 42 42", width: size, height: size, "aria-hidden": "true" });
-  node.append(mark(index, colors[selectedColor][1]));
+  node.dataset.shape = shapes[index][0];
+  node.append(mark(index, colors[color][1]));
   return node;
 }
 // Put all eight sectors and their symbols in one SVG group so they rotate together.
-function drawWheel(element, items, showShapes) {
+function drawWheel(element, items, kind) {
   const rotor = svg("g", {});
   const step = 360 / items.length;
   const rimX = 150 * Math.sin(step * Math.PI / 360);
@@ -48,35 +54,59 @@ function drawWheel(element, items, showShapes) {
   for (let index = 0; index < items.length; index++) {
     const angle = index * step;
     const sector = svg("g", { transform: "rotate(" + angle + ")" });
-    const fill = showShapes ? "#fff" : items[index][1];
+    let fill = "#fff";
+    if (kind === "color") fill = items[index][1];
+    if (kind === "size") fill = items[index] > 0 ? "#ddede5" : "#f7e6da";
     const wedge = svg("path", { d, fill, stroke: "#333", "stroke-width": 1 });
     sector.append(wedge);
-    if (showShapes) {
+    if (kind === "shape") {
       const stamp = mark(index, "#222");
       stamp.setAttribute("transform", "translate(0 -97) rotate(" + -angle + ") scale(1.25)");
       sector.append(stamp);
+    } else if (kind === "size") {
+      const label = svg("text", { x: 0, y: -92, "text-anchor": "middle", "font-size": 23 });
+      label.textContent = sizeLabels[index];
+      sector.append(label);
     }
     rotor.append(sector);
   }
   element.append(rotor, svg("circle", { r: 22, fill: "#333" }), svg("circle", { r: 7, fill: "#fff" }));
   return rotor;
 }
-const shapeRotor = drawWheel(wheel, shapes, true);
+const shapeRotor = drawWheel(wheel, shapes, "shape");
 // The sectors show the eight possible colors. Clicking Spin color draws the next stamp color.
-const colorRotor = drawWheel(colorWheel, colors, false);
+const colorRotor = drawWheel(colorWheel, colors, "color");
+const sizeRotor = drawWheel(document.querySelector("#size-wheel"), sizeChanges, "size");
 
-const drawShape = preparePotion(document.querySelector("#shape-potion"), shapes);
-const drawColor = preparePotion(document.querySelector("#color-potion"), colors);
+const potions = {
+  shape: preparePotion(document.querySelector("#shape-potion"), shapes.map(([name]) => name)),
+  color: preparePotion(document.querySelector("#color-potion"), colors.map(([name]) => name)),
+  size: preparePotion(document.querySelector("#size-potion"), sizeLabels)
+};
 
+const eraser = document.querySelector("#eraser");
+let erasing = false;
 const canvas = createStampCanvas(
-  () => icon(selected, 42),
-  () => !spin.disabled && !spinColor.disabled
+  (shape = selected, size = brushSize, color = selectedColor) => icon(shape, size, color),
+  () => !spin.disabled && !spinColor.disabled && !spinSize.disabled,
+  () => erasing
 );
+eraser.addEventListener("click", () => {
+  if (canvas.isDrawing()) return;
+  erasing = !erasing;
+  eraser.setAttribute("aria-pressed", String(erasing));
+  document.querySelector("#tool-hint").textContent = erasing
+    ? "Drag to erase inside the circle. Click Eraser again to draw."
+    : "Click to stamp, or drag to make a trail.";
+  updateSelection();
+});
 
 // When a wheel stops, update the status display and canvas preview with the selected shape and color.
 function updateSelection() {
-  statusLabel.replaceChildren(icon(selected, 21), document.createTextNode(colors[selectedColor][0] + " " + shapes[selected][0]));
+  statusLabel.replaceChildren(icon(selected, 21), document.createTextNode(colors[selectedColor][0] + " " + shapes[selected][0] + " · " + brushSize + " px"));
+  if (erasing) statusLabel.textContent = "Eraser · " + brushSize + " px";
   canvas.refreshPreview();
+  document.dispatchEvent(new Event("brushchange"));
 }
 updateSelection();
 
@@ -104,5 +134,13 @@ function spinWheel(button, rotor, count, current, draw, select) {
   }
   requestAnimationFrame(frame);
 }
-spin.addEventListener("click", () => spinWheel(spin, shapeRotor, shapes.length, selected, drawShape, next => { selected = next; }));
-spinColor.addEventListener("click", () => spinWheel(spinColor, colorRotor, colors.length, selectedColor, drawColor, next => { selectedColor = next; }));
+spin.addEventListener("click", () => spinWheel(spin, shapeRotor, shapes.length, selected, potions.shape.draw, next => { selected = next; }));
+spinColor.addEventListener("click", () => spinWheel(spinColor, colorRotor, colors.length, selectedColor, potions.color.draw, next => { selectedColor = next; }));
+spinSize.addEventListener("click", () => {
+  spinWheel(spinSize, sizeRotor, sizeChanges.length, sizeSector,
+    potions.size.draw,
+    next => {
+      sizeSector = next;
+      brushSize = Math.max(10, Math.min(90, brushSize + sizeChanges[next]));
+    });
+});
